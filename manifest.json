@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "FlowPilot",
+  "version": "1.0.0",
+  "description": "FlowPilot for Google Labs FX workflows",
+  "permissions": [
+    "storage",
+    "tabs",
+    "downloads",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://labs.google/fx/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://labs.google/fx/*"
+      ],
+      "js": [
+        "content/index.js"
+      ],
+      "run_at": "document_idle",
+      "type": "module"
+    }
+  ],
+  "action": {
+    "default_title": "FlowPilot",
+    "default_popup": "popup/popup.html"
+  }
+}

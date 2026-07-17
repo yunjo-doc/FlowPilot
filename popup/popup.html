@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowPilot</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header>
+        <h1>FlowPilot</h1>
+        <p>Prepare and monitor FlowPilot workflows.</p>
+      </header>
+
+      <section class="status-card">
+        <p id="statusLabel">Status: idle</p>
+        <p id="urlLabel">Page: not detected</p>
+      </section>
+
+      <section class="actions">
+        <button id="refreshButton" type="button">Refresh</button>
+        <button id="captureButton" type="button">Capture</button>
+      </section>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

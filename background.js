@@ -36,6 +36,15 @@ async function updateState(partialState, source = 'background') {
   return nextState;
 }
 
+async function relayMessageToActiveTab(message) {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) {
+    return { ok: false, message: 'No active tab available.' };
+  }
+
+  return chrome.tabs.sendMessage(tab.id, message);
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   initializeState().catch((error) => logger.error('Failed to initialize state', error));
 });
@@ -67,6 +76,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: true, state });
           break;
         }
+        case 'FLOW_UI_DETECTED': {
+          const state = await updateState({
+            detected: true,
+            status: 'ui-detected',
+            lastUrl: message?.payload?.lastUrl ?? null,
+            lastMessage: 'flow-ui-detected',
+          }, 'content');
+          sendResponse({ ok: true, state });
+          break;
+        }
         case 'PAGE_SIGNAL': {
           const state = await updateState({
             detected: true,
@@ -85,12 +104,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: true, state });
           break;
         }
+        case 'RUN_FLOW_TEST': {
+          const result = await relayMessageToActiveTab(message);
+          sendResponse(result);
+          break;
+        }
         case 'REQUEST_CAPTURE': {
-          sendResponse({
-            ok: true,
-            status: 'ready',
-            message: 'Automation is not implemented yet. FlowPilot is prepared for the next stage.',
+          const result = await relayMessageToActiveTab({
+            type: 'RUN_FLOW_TEST',
+            payload: { enableAutomation: false },
           });
+          sendResponse(result);
           break;
         }
         default: {

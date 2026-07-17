@@ -3,7 +3,8 @@ import { logger } from '../utils/logger.js';
 const statusLabel = document.getElementById('statusLabel');
 const urlLabel = document.getElementById('urlLabel');
 const refreshButton = document.getElementById('refreshButton');
-const captureButton = document.getElementById('captureButton');
+const testButton = document.getElementById('testButton');
+const automationToggle = document.getElementById('automationToggle');
 
 async function updateStatusFromBackground() {
   try {
@@ -26,17 +27,33 @@ refreshButton?.addEventListener('click', () => {
   updateStatusFromBackground();
 });
 
-captureButton?.addEventListener('click', async () => {
+testButton?.addEventListener('click', async () => {
   try {
-    const response = await chrome.runtime.sendMessage({ type: 'REQUEST_CAPTURE' });
+    statusLabel.textContent = 'Status: running';
+    const response = await chrome.runtime.sendMessage({
+      type: 'RUN_FLOW_TEST',
+      payload: {
+        prompt: 'Generate a sample image from this flow.',
+        enableAutomation: Boolean(automationToggle?.checked),
+      },
+    });
+
     if (!response?.ok) {
-      throw new Error(response?.message ?? 'Capture request failed');
+      throw new Error(response?.message ?? 'Test request failed');
     }
 
-    statusLabel.textContent = 'Status: ready';
-    urlLabel.textContent = `Page: ${response.message ?? 'Automation deferred'}`;
+    const result = response.result ?? {};
+    if (result.ok) {
+      statusLabel.textContent = 'Status: completed';
+      urlLabel.textContent = result.imageUrl ? `Image: ${result.imageUrl}` : 'Image: no image returned';
+    } else {
+      statusLabel.textContent = `Status: ${result.reason ?? 'failed'}`;
+      urlLabel.textContent = `Page: ${result.reason ?? 'no result'}`;
+    }
   } catch (error) {
-    logger.error('Capture request failed', error);
+    logger.error('Flow test failed', error);
+    statusLabel.textContent = 'Status: error';
+    urlLabel.textContent = 'Page: unable to run test';
   }
 });
 
